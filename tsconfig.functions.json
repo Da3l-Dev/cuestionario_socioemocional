@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "outDir": ".netlify/functions",
+    "rootDir": ".",
+    "target": "ES2020",
+    "noEmit": false
+  },
+  "include": [
+    "netlify/functions/**/*",
+    "lib/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "client",
+    "src"
+  ]
+}

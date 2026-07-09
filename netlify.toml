@@ -1,0 +1,20 @@
+# netlify.toml
+[build]
+  command = "npm run build"
+  publish = "client/dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Redirección para la API
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+# Redirección para React Router
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

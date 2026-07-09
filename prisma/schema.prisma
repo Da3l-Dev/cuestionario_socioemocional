@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String   @id @default(cuid())
+  curp        String   @unique @map("curp")
+  nombreCompleto String @map("nombre_completo")
+  cct         String   @map("cct")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  responses   Response[]
+  sessions    Session[]
+  
+  @@unique([curp, cct])
+  @@map("usuarios")
+}
+
+model Question {
+  id          Int      @id @default(autoincrement())
+  text        String   @unique
+  dimension   String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  responses   Response[]
+  
+  @@map("preguntas")
+}
+
+model Response {
+  id          Int      @id @default(autoincrement())
+  userId      String   @map("user_id")
+  questionId  Int      @map("question_id")
+  valor       Int      @map("valor")
+  createdAt   DateTime @default(now()) @map("created_at")
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: NoAction)
+  question    Question @relation(fields: [questionId], references: [id], onDelete: NoAction)
+  
+  @@unique([userId, questionId])
+  @@map("respuestas")
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  fechaInicio DateTime @default(now()) @map("fecha_inicio")
+  fechaFin    DateTime? @map("fecha_fin")
+  estado      String   @default("iniciado")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: NoAction)
+  
+  @@map("sesiones")
+}
