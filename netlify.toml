@@ -6,7 +6,10 @@
 
 [build.environment]
   NODE_VERSION = "20"
-
+  PRISMA_GENERATE = "true"
+[functions]
+  node_bundler = "esbuild" 
+  included_files = ["node_modules/.prisma/**", "node_modules/@prisma/**"] 
 # Redirección para la API
 [[redirects]]
   from = "/api/*"
