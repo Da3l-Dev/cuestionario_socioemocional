@@ -8,7 +8,18 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const prisma = new PrismaClient();
+// 👈 CONFIGURACIÓN DE PRISMA PARA NETLIFY
+let prisma;
+
+try {
+  prisma = new PrismaClient({
+    // Configuración para evitar timeouts en Netlify
+    log: ['error', 'warn'],
+  });
+  console.log('✅ Prisma inicializado correctamente');
+} catch (error) {
+  console.error('❌ Error al inicializar Prisma:', error);
+}
 
 // ============================================
 // RUTA DE HEALTH CHECK
@@ -16,6 +27,7 @@ const prisma = new PrismaClient();
 
 app.get('/api/health', async (req, res) => {
   try {
+    // Verificar conexión a la base de datos
     await prisma.$queryRaw`SELECT 1`;
     res.json({ 
       status: 'ok', 
@@ -26,7 +38,8 @@ app.get('/api/health', async (req, res) => {
     console.error('Error de conexión a la base de datos:', error);
     res.status(500).json({ 
       status: 'error', 
-      message: 'Error de conexión a la base de datos' 
+      message: 'Error de conexión a la base de datos',
+      error: error.message 
     });
   }
 });
@@ -38,6 +51,8 @@ app.get('/api/health', async (req, res) => {
 app.post('/api/users', async (req, res) => {
   try {
     const { curp, nombreCompleto, cct } = req.body;
+    
+    console.log('📝 Registrando usuario:', { curp, nombreCompleto, cct });
     
     if (!curp || curp.length !== 18) {
       return res.status(400).json({ 
@@ -59,8 +74,10 @@ app.post('/api/users', async (req, res) => {
       }
     });
     
+    console.log('✅ Usuario registrado:', user.id);
     res.json(user);
   } catch (error) {
+    console.error('❌ Error al registrar usuario:', error);
     if (error.code === 'P2002') {
       const campos = error.meta?.target || [];
       res.status(400).json({ 
@@ -68,8 +85,10 @@ app.post('/api/users', async (req, res) => {
         campo: campos
       });
     } else {
-      console.error('Error al registrar usuario:', error);
-      res.status(500).json({ error: 'Error al registrar usuario' });
+      res.status(500).json({ 
+        error: 'Error al registrar usuario',
+        details: error.message 
+      });
     }
   }
 });
@@ -92,8 +111,11 @@ app.get('/api/users/:id', async (req, res) => {
     
     res.json(user);
   } catch (error) {
-    console.error('Error al obtener usuario:', error);
-    res.status(500).json({ error: 'Error al obtener usuario' });
+    console.error('❌ Error al obtener usuario:', error);
+    res.status(500).json({ 
+      error: 'Error al obtener usuario',
+      details: error.message 
+    });
   }
 });
 
@@ -103,13 +125,18 @@ app.get('/api/users/:id', async (req, res) => {
 
 app.get('/api/questions', async (req, res) => {
   try {
+    console.log('📝 Obteniendo preguntas...');
     const questions = await prisma.question.findMany({
       orderBy: { order: 'asc' }
     });
+    console.log(`✅ ${questions.length} preguntas encontradas`);
     res.json(questions);
   } catch (error) {
-    console.error('Error al obtener preguntas:', error);
-    res.status(500).json({ error: 'Error al obtener preguntas' });
+    console.error('❌ Error al obtener preguntas:', error);
+    res.status(500).json({ 
+      error: 'Error al obtener preguntas',
+      details: error.message 
+    });
   }
 });
 
@@ -136,8 +163,11 @@ app.get('/api/questions/:id', async (req, res) => {
     
     res.json(question);
   } catch (error) {
-    console.error('Error al obtener pregunta:', error);
-    res.status(500).json({ error: 'Error al obtener pregunta' });
+    console.error('❌ Error al obtener pregunta:', error);
+    res.status(500).json({ 
+      error: 'Error al obtener pregunta',
+      details: error.message 
+    });
   }
 });
 
@@ -184,14 +214,19 @@ app.post('/api/responses', async (req, res) => {
     
     res.json(response);
   } catch (error) {
-    console.error('Error al guardar respuesta:', error);
-    res.status(500).json({ error: 'Error al guardar respuesta' });
+    console.error('❌ Error al guardar respuesta:', error);
+    res.status(500).json({ 
+      error: 'Error al guardar respuesta',
+      details: error.message 
+    });
   }
 });
 
 app.post('/api/responses/batch', async (req, res) => {
   try {
     const { userId, respuestas } = req.body;
+    
+    console.log(`📝 Guardando ${respuestas?.length || 0} respuestas para usuario ${userId}`);
     
     if (!userId || typeof userId !== 'string') {
       return res.status(400).json({ error: 'userId inválido' });
@@ -233,13 +268,17 @@ app.post('/api/responses/batch', async (req, res) => {
       )
     );
     
+    console.log(`✅ ${createdResponses.length} respuestas guardadas`);
     res.json({ 
       message: 'Respuestas guardadas exitosamente',
       count: createdResponses.length 
     });
   } catch (error) {
-    console.error('Error al guardar respuestas:', error);
-    res.status(500).json({ error: 'Error al guardar respuestas' });
+    console.error('❌ Error al guardar respuestas:', error);
+    res.status(500).json({ 
+      error: 'Error al guardar respuestas',
+      details: error.message 
+    });
   }
 });
 
@@ -265,8 +304,11 @@ app.get('/api/users/:userId/responses', async (req, res) => {
     
     res.json(responses);
   } catch (error) {
-    console.error('Error al obtener respuestas:', error);
-    res.status(500).json({ error: 'Error al obtener respuestas' });
+    console.error('❌ Error al obtener respuestas:', error);
+    res.status(500).json({ 
+      error: 'Error al obtener respuestas',
+      details: error.message 
+    });
   }
 });
 
@@ -338,9 +380,24 @@ app.get('/api/users/:userId/stats', async (req, res) => {
       estadisticas
     });
   } catch (error) {
-    console.error('Error al obtener estadísticas:', error);
-    res.status(500).json({ error: 'Error al obtener estadísticas' });
+    console.error('❌ Error al obtener estadísticas:', error);
+    res.status(500).json({ 
+      error: 'Error al obtener estadísticas',
+      details: error.message 
+    });
   }
+});
+
+// ============================================
+// MANEJO DE ERRORES GLOBAL
+// ============================================
+
+app.use((err, req, res, next) => {
+  console.error('❌ Error global:', err);
+  res.status(500).json({
+    error: 'Error interno del servidor',
+    message: err.message
+  });
 });
 
 // ============================================
