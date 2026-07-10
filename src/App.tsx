@@ -1,6 +1,6 @@
 // client/src/App.tsx
 
-import { useQuestionnaire } from './hooks/useQuestionnaire';  // 👈 Sin 'type'
+import { useQuestionnaire } from './hooks/useQuestionnaire';  
 import Layout from './components/ui/layout/Layout';
 import UserRegistration from './components/ui/registration/UserRegistration';
 import QuestionCard from './components/ui/questionnaire/QuestionCard';
@@ -8,7 +8,7 @@ import QuestionProgress from './components/ui/questionnaire/QuestionProgress';
 import ResultsScreen from './components/ui/results/ResultsScreen';
 import LoadingSpinner from './components/ui/common/LoadingSpinner';
 import Button from './components/ui/common/Button';
-import type { LikertValue } from './types';  // 👈 Con 'type' porque es un tipo
+import type { LikertValue } from './types';  
 import './main.css';
 
 function App() {
@@ -140,7 +140,7 @@ if (step === 'questionnaire' && questions.length > 0) {
             variant="gradient"
             size="md"
             onClick={handleNext}
-            disabled={currentAnswer === undefined} // ✅ TAMBIÉN CORREGIDO
+            disabled={currentAnswer === undefined}
             icon={currentIndex === totalQuestions - 1 ? '🎯' : '→'}
           >
             {currentIndex === totalQuestions - 1 ? 'Finalizar' : 'Siguiente'}

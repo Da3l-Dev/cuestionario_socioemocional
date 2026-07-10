@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "netlify dev",
     "dev:frontend": "vite",
-    "dev:backend": "ts-node server.ts",
+    "dev:backend": "npx tsx server.ts",
     "build": "npm run build:client && npm run build:functions",
     "build:client": "vite build",
     "build:functions": "cp -r netlify/functions dist/functions || xcopy netlify\\functions dist\\functions /E /I",
