@@ -11,6 +11,7 @@
     "build:client": "vite build",
     "build:functions": "cp -r netlify/functions dist/functions || xcopy netlify\\functions dist\\functions /E /I",
     "lint": "eslint .",
+    "build:prisma": "npx prisma generate",
     "preview": "vite preview",
     "postinstall": "prisma generate",
     "start": "node server.js"
