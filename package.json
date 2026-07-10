@@ -10,6 +10,7 @@
     "build": "npm run build:client && npm run build:functions && npm run build:prisma",
     "build:client": "vite build",
     "build:functions": "cp -r netlify/functions dist/functions || xcopy netlify\\functions dist\\functions /E /I",
+    "build:prisma": "prisma generate --schema=./prisma/schema.prisma",
     "lint": "eslint .",
     "preview": "vite preview",
     "postinstall": "prisma generate",
