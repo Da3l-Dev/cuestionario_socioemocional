@@ -2,7 +2,8 @@
 import express from 'express';
 import serverless from 'serverless-http';
 import cors from 'cors';
-import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../../generated/prisma/client.js';
 
 const app = express();
 app.use(cors());
@@ -12,7 +13,9 @@ app.use(express.json());
 let prisma;
 
 try {
+  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
   prisma = new PrismaClient({
+    adapter,
     // Configuración para evitar timeouts en Netlify
     log: ['error', 'warn'],
   });
